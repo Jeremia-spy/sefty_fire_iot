@@ -4,16 +4,110 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Pemantauan Sensor - FIRESAFE</title>
+    <!-- Logo di Tab Browser (Favicon) -->
+    <link rel="icon" type="image/jpeg" href="logo-firesafe.jpg?v=20261207">
+    <link rel="shortcut icon" type="image/jpeg" href="logo-firesafe.jpg?v=20261207">
     <!-- Memuat Chart.js untuk Grafik Real-time -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Firebase SDK versi 8 -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <style>
-        body { font-family: Arial, sans-serif; background-color: #f4f6f9; text-align: center; padding: 20px; margin: 0; }
-        .header-container { background-color: #2c3e50; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-radius: 8px; margin-bottom: 20px; }
-        .container { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
-        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 350px; text-align: left; }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+            color: #111827;
+            background-color: #f4f6f9;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .bg-video-stage {
+            position: fixed;
+            inset: 0;
+            background-color: #0b1120;
+            pointer-events: none;
+            z-index: -2;
+        }
+
+        .bg-video {
+            position: absolute;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.55s ease-in-out;
+            filter: brightness(1.25) contrast(1.08);
+        }
+
+        .bg-video.is-active {
+            opacity: 1;
+        }
+
+        .bg-video-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(244, 246, 249, 0.35);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        body > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-logo {
+            height: 44px;
+            width: auto;
+            border-radius: 6px;
+            background-color: #ffffff;
+            padding: 4px;
+            object-fit: contain;
+        }
+
+        .header-container {
+            background-color: rgba(44, 62, 80, 0.95);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .title-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            background-color: rgba(255, 255, 255, 0.84);
+            padding: 8px 16px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(2px);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            width: 350px;
+            text-align: left;
+        }
 
         /* Warna Status FSM */
         .status-aman { color: #27ae60; font-weight: bold; }
@@ -21,12 +115,44 @@
         .status-bahaya { color: #e74c3c; font-weight: bold; }
 
         /* Badge Status Utama ESP32 */
-        .global-status-box { display: inline-block; background: white; padding: 10px 25px; border-radius: 25px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); font-size: 16px; margin-bottom: 10px; }
+        .global-status-box {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.88);
+            padding: 10px 25px;
+            border-radius: 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
 
         /* Layout Grid Dashboard */
-        .dashboard-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; width: 95%; margin: 20px auto 0 auto; }
-        .section-box { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 46%; min-width: 340px; margin-bottom: 20px; text-align: center; box-sizing: border-box; }
-        .denah-box { width: 100%; max-width: 600px; margin: 0 auto 20px auto; }
+        .dashboard-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            width: 95%;
+            margin: 20px auto 0 auto;
+        }
+
+        .section-box {
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(2px);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            width: 46%;
+            min-width: 340px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .denah-box {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto 20px auto;
+        }
 
         /* Layout Denah Cetak Biru */
         .floorplan-container {
@@ -37,7 +163,7 @@
             margin: 10px auto;
             border: 3px solid #2c3e50;
             border-radius: 6px;
-            background-color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.9);
             background-image:
                 linear-gradient(to right, rgba(148, 163, 184, 0.22) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(148, 163, 184, 0.22) 1px, transparent 1px);
@@ -156,46 +282,53 @@
         }
 
         canvas { width: 100% !important; height: 240px !important; }
-        .legend-box { font-size: 12px; text-align: left; margin-top: 10px; background: #fafafa; padding: 10px; border-radius: 5px; }
+        .legend-box {
+            font-size: 12px;
+            text-align: left;
+            margin-top: 10px;
+            background: rgba(250, 250, 250, 0.9);
+            padding: 10px;
+            border-radius: 5px;
+        }
         .legend-item { display: inline-block; margin-right: 15px; }
         .legend-color { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
     </style>
 </head>
 <body>
+    <div class="bg-video-stage" aria-hidden="true">
+        <video id="bgVideoA" class="bg-video is-active" autoplay muted playsinline preload="auto">
+            <source src="sefti-fire.mp4" type="video/mp4">
+        </video>
+        <video id="bgVideoB" class="bg-video" muted playsinline preload="auto">
+            <source src="sefti-fire.mp4" type="video/mp4">
+        </video>
+    </div>
+    <div class="bg-video-overlay" aria-hidden="true"></div>
 
-<!-- Header Informasi Akun & Sesi -->
-<div class="header-container">
-  <div>
-    <h3 id="userWelcomeText" style="margin: 0; font-size: 18px;">Selamat Datang!</h3>
-    <small id="userSubText" style="color: #bdc3c7;">Sistem Monitoring Realtime</small>
-  </div>
-  <div>
-    <button onclick="window.location.href='ubah_password.html'" style="background-color: #f39c12; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; margin-right: 5px;">Ubah Password</button>
-    <button onclick="logout()" style="background-color: #e74c3c; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-weight: bold;">Logout</button>
-  </div>
-</div>
+    <!-- Header Informasi Akun & Sesi -->
+    <div class="header-container">
+      <div>
+        <h3 id="userWelcomeText" style="margin: 0; font-size: 18px;">Selamat Datang!</h3>
+        <small id="userSubText" style="color: #bdc3c7;">Sistem Monitoring Realtime</small>
+      </div>
+      <div>
+        <button onclick="window.location.href='ubah_password.html'" style="background-color: #f39c12; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; margin-right: 5px;">Ubah Password</button>
+        <button onclick="logout()" style="background-color: #e74c3c; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-weight: bold;">Logout</button>
+      </div>
+    </div>
 
-<script>
-  const session = JSON.parse(localStorage.getItem('userLoggedIn'));
-  if (!session) {
-    window.location.href = "login.html";
-  } else {
-    document.getElementById('userWelcomeText').innerText = "Selamat Datang, " + session.nama + "!";
-    document.getElementById('userSubText').innerText = "Akses Kamar: " + session.nomor_kamar;
-  }
-
-  function logout() {
-    localStorage.removeItem('userLoggedIn');
-    window.location.href = "login.html";
-  }
-</script>
-
-    <h1>FIRESAFE - Dashboard Pemantauan Sensor</h1>
+    <!-- Judul & Logo -->
+    <div class="title-row">
+      <img src="logo-firesafe.jpg" alt="Logo FIRESAFE" class="brand-logo">
+      <h1 style="margin: 0;">FIRESAFE - Dashboard Pemantauan Sensor</h1>
+    </div>
 
     <!-- Status Keseluruhan Sistem dari ESP32 -->
-    <div class="global-status-box">
-        Status Sistem Utama (FSM): <span id="status-sistem" class="status-waspada">Menghubungkan ke Firebase...</span>
-        <div style="font-size: 11px; color: #7f8c8d; margin-top: 4px;" id="last-sync-info">Menunggu data pertama...</div>
+    <div>
+      <div class="global-status-box">
+          Status Sistem Utama (FSM): <span id="status-sistem" class="status-waspada">Menghubungkan ke Firebase...</span>
+          <div style="font-size: 11px; color: #7f8c8d; margin-top: 4px;" id="last-sync-info">Menunggu data pertama...</div>
+      </div>
     </div>
 
     <!-- 2 Kotak Ringkasan Sensor (Dapur & Kamar) -->
@@ -272,11 +405,27 @@
             <h3 style="margin-bottom: 5px;">Grafik Real-time Sensor 2 (Kamar)</h3>
             <canvas id="kamarChart"></canvas>
             <div class="legend-box">
-                <div class="legend-item"><span class="legend-color" style="background: rgb(73, 230, 34)"></span>Gas / Asap Kamar (MQ-2)</div>
+                <div class="legend-item"><span class="legend-color" style="background: rgb(73, 230, 34);"></span>Gas / Asap Kamar (MQ-2)</div>
                 <div class="legend-item"><span class="legend-color" style="background: rgb(231, 76, 60);"></span>Api Kamar (KY-026)</div>
             </div>
         </div>
     </div>
+
+    <!-- Script Sesi Login -->
+    <script>
+      const session = JSON.parse(localStorage.getItem('userLoggedIn'));
+      if (!session) {
+        window.location.href = "login.html";
+      } else {
+        document.getElementById('userWelcomeText').innerText = "Selamat Datang, " + session.nama + "!";
+        document.getElementById('userSubText').innerText = "Akses Kamar: " + session.nomor_kamar;
+      }
+
+      function logout() {
+        localStorage.removeItem('userLoggedIn');
+        window.location.href = "login.html";
+      }
+    </script>
 
     <!-- Script JavaScript dengan Jalur Ganda (WebSocket + HTTPS) -->
     <script>
@@ -484,7 +633,61 @@
 
         ambilDataViaHTTPS();
         setInterval(ambilDataViaHTTPS, 3000);
-    </script>
 
+        // --- CROSSFADE LOOP VIDEO LATAR BELAKANG (DURASI 5 DETIK) ---
+        const vidA = document.getElementById("bgVideoA");
+        const vidB = document.getElementById("bgVideoB");
+
+        if (vidA && vidB) {
+            let aktif = vidA;
+            let cadangan = vidB;
+            let sedangTransisi = false;
+            const durasiFade = 0.55;// pas untuk video durasi ~5 detik
+
+            [vidA, vidB].forEach((v) => {
+                v.muted = true;
+                v.playsInline = true;
+                v.loop = false;
+            });
+
+            const putarAman = (videoEl) => {
+                const p = videoEl.play();
+                if (p && typeof p.catch === "function") p.catch(() => {});
+            };
+
+            putarAman(aktif);
+
+            setInterval(() => {
+                if (sedangTransisi || !aktif.duration || isNaN(aktif.duration)) return;
+
+                if (aktif.paused && !aktif.ended) {
+                    putarAman(aktif);
+                }
+
+                const sisaWaktu = aktif.duration - aktif.currentTime;
+                if (sisaWaktu <= durasiFade) {
+                    sedangTransisi = true;
+                    cadangan.currentTime = 0;
+                    putarAman(cadangan);
+
+                    cadangan.classList.add("is-active");
+                    aktif.classList.remove("is-active");
+
+                    setTimeout(() => {
+                        aktif.pause();
+                        aktif.currentTime = 0;
+                        const temp = aktif;
+                        aktif = cadangan;
+                        cadangan = temp;
+                        sedangTransisi = false;
+                    }, durasiFade * 1000);
+                }
+            }, 100);
+
+            document.addEventListener("click", () => {
+                if (aktif.paused) putarAman(aktif);
+            }, { once: true });
+        }
+    </script>
 </body>
 </html>
