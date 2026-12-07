@@ -25,54 +25,137 @@
 
         /* Layout Grid Dashboard */
         .dashboard-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; width: 95%; margin: 20px auto 0 auto; }
-        .section-box { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 31%; min-width: 320px; margin-bottom: 20px; text-align: center; box-sizing: border-box; }
+        .section-box { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 46%; min-width: 340px; margin-bottom: 20px; text-align: center; box-sizing: border-box; }
+        .denah-box { width: 100%; max-width: 600px; margin: 0 auto 20px auto; }
 
         /* Layout Denah Cetak Biru */
         .floorplan-container {
             position: relative;
             width: 100%;
-            max-width: 400px;
-            height: 300px;
+            max-width: 480px;
+            aspect-ratio: 16 / 10;
             margin: 10px auto;
-            border: 2px solid #333;
+            border: 3px solid #2c3e50;
             border-radius: 6px;
-            background: #ffffff;
+            background-color: #ffffff;
+            background-image:
+                linear-gradient(to right, rgba(148, 163, 184, 0.22) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+            background-size: 24px 24px;
             box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+            overflow: hidden;
         }
 
-        /* Marker Pin Sensor Dasar */
+        .room-divider {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 3px;
+            height: 64%;
+            background-color: #2c3e50;
+            transform: translateX(-50%);
+        }
+
+        .room-label {
+            position: absolute;
+            top: 10px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .label-dapur {
+            left: 24%;
+            color: #c0392b;
+        }
+
+        .label-kamar {
+            right: 11%;
+            color: #2980b9;
+        }
+
+        .box-dapur {
+            position: absolute;
+            top: 32px;
+            left: 14px;
+            width: 22%;
+            height: 18%;
+            background-color: #f5b7b1;
+            border: 1.5px solid #c0392b;
+        }
+
+        .box-kamar {
+            position: absolute;
+            top: 32px;
+            right: 34px;
+            width: 19%;
+            height: 27%;
+            background-color: #d4efdf;
+            border: 1.5px solid #27ae60;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-around;
+            padding: 7px 8px 0;
+            box-sizing: border-box;
+        }
+
+        .pillow {
+            width: 36%;
+            height: 18%;
+            background-color: #ffffff;
+            border-radius: 2px;
+        }
+
+        /* Marker Pin Sensor Seragam */
         .sensor-pin {
             position: absolute;
-            padding: 6px 10px;
-            font-size: 11px;
-            border-radius: 8px;
+            min-width: 195px;
+            padding: 8px 12px;
+            font-size: 12px;
+            border-radius: 10px;
             font-weight: bold;
-            color: white;
-            box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+            color: #ffffff;
+            background: linear-gradient(180deg, #4b5d73 0%, #37475a 100%);
+            box-shadow: 0 5px 12px rgba(15, 23, 42, 0.25);
             z-index: 10;
             text-align: left;
-            line-height: 1.4;
+            line-height: 1.35;
             transition: background 0.3s ease;
         }
-        .pin-dapur { top: 65px; right: 20px; background: rgba(52, 73, 94, 0.9); }
-        .pin-kamar { bottom: 25px; left: 25px; background: rgba(52, 73, 94, 0.9); }
+
+        .pin-dapur {
+            top: 76px;
+            left: 14px;
+        }
+
+        .pin-kamar {
+            top: 126px;
+            right: 26px;
+        }
 
         /* Kelas Aktif Pin saat WASPADA & BAHAYA */
-        .pin-waspada { background: rgba(243, 156, 18, 0.95) !important; }
+        .pin-waspada { background: linear-gradient(180deg, #f5b041 0%, #d68910 100%) !important; }
         .pin-bahaya {
-            background: rgba(231, 76, 60, 0.95) !important;
+            background: linear-gradient(180deg, #ec7063 0%, #c0392b 100%) !important;
             animation: pulse-red 1s infinite;
         }
 
-        .pin-data-line { font-weight: normal; font-size: 10px; display: block; border-top: 1px solid rgba(255,255,255,0.3); margin-top: 2px; padding-top: 2px; }
+        .pin-data-line {
+            font-weight: normal;
+            font-size: 11px;
+            display: block;
+            border-top: 1px solid rgba(255,255,255,0.25);
+            margin-top: 4px;
+            padding-top: 4px;
+            white-space: nowrap;
+        }
 
         @keyframes pulse-red {
             0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.8); }
-            70% { transform: scale(1.06); box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); }
+            70% { transform: scale(1.04); box-shadow: 0 0 0 8px rgba(231, 76, 60, 0); }
             100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
         }
 
-        canvas { width: 100% !important; height: 230px !important; }
+        canvas { width: 100% !important; height: 240px !important; }
         .legend-box { font-size: 12px; text-align: left; margin-top: 10px; background: #fafafa; padding: 10px; border-radius: 5px; }
         .legend-item { display: inline-block; margin-right: 15px; }
         .legend-color { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
@@ -140,33 +223,21 @@
 
     <!-- Denah Ruangan dengan Nilai Sensor Real-time di Setiap Titik -->
     <div style="width: 95%; margin: 20px auto 0 auto;">
-        <div class="section-box" style="width: 100%; max-width: 600px; margin: 0 auto 20px auto;">
+        <div class="section-box denah-box">
             <h3 style="margin-bottom: 5px;">Denah Lokasi Sensor (Dapur & Kamar)</h3>
             <div class="floorplan-container">
-                <svg width="100%" height="100%" viewBox="0 0 360 280" style="background:#f7f9fa;">
-                    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
-                        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e1e8ed" stroke-width="0.8"/>
-                    </pattern>
-                    <rect width="100%" height="100%" fill="url(#grid)" />
+                <div class="room-divider"></div>
 
-                    <!-- Dinding Luar Bangunan -->
-                    <rect x="20" y="20" width="320" height="240" fill="none" stroke="#2c3e50" stroke-width="5"/>
+                <!-- Sisi Kiri: Area Dapur -->
+                <div class="room-label label-dapur">Area Dapur</div>
+                <div class="box-dapur" title="Area Dapur"></div>
 
-                    <!-- Garis Pemisah Tengah (70% dari tinggi 240 -> y=20 sampai y=188) -->
-                    <line x1="180" y1="20" x2="180" y2="188" stroke="#2c3e50" stroke-width="3"/>
-
-                    <!-- Label Ruang Tidur / Kamar (Sisi Kiri) -->
-                    <text x="30" y="40" font-size="11" font-weight="bold" fill="#2980b9">Ruang Tidur / Kamar</text>
-                    <!-- Kasur -->
-                    <rect x="30" y="135" width="65" height="60" rx="4" fill="#d4efdf" stroke="#27ae60" stroke-width="1.5"/>
-                    <rect x="35" y="140" width="22" height="12" rx="2" fill="#fff"/>
-                    <rect x="65" y="140" width="22" height="12" rx="2" fill="#fff"/>
-
-                    <!-- Label Area Dapur (Sisi Kanan) -->
-                    <text x="190" y="40" font-size="11" font-weight="bold" fill="#c0392b">Area Dapur</text>
-                    <!-- Meja Kompor -->
-                    <rect x="245" y="25" width="85" height="30" fill="#f5b7b1" stroke="#c0392b" stroke-width="1.5"/>
-                </svg>
+                <!-- Sisi Kanan: Ruang Tidur / Kamar -->
+                <div class="room-label label-kamar">Ruang Tidur / Kamar</div>
+                <div class="box-kamar" title="Ruang Tidur / Kamar">
+                    <span class="pillow"></span>
+                    <span class="pillow"></span>
+                </div>
 
                 <!-- Pin Sensor 1 (Dapur) -->
                 <div id="pinBoxDapur" class="sensor-pin pin-dapur">
@@ -184,35 +255,25 @@
         </div>
     </div>
 
-    <!-- Tiga Grafik Terpisah: Gas, Asap, dan Api -->
+    <!-- Dua Grafik: Sensor 1 Dapur & Sensor 2 Kamar -->
     <div class="dashboard-grid">
-        <!-- Grafik 1: Sensor Gas MQ-2 -->
+        <!-- Grafik 1: Sensor 1 Dapur -->
         <div class="section-box">
-            <h3 style="margin-bottom: 5px;">Grafik Real-time Sensor Gas (MQ-2)</h3>
-            <canvas id="gasChart"></canvas>
+            <h3 style="margin-bottom: 5px;">Grafik Real-time Sensor 1 (Dapur)</h3>
+            <canvas id="dapurChart"></canvas>
             <div class="legend-box">
-                <div class="legend-item"><span class="legend-color" style="background: rgb(230, 126, 34);"></span>Gas Dapur</div>
-                <div class="legend-item"><span class="legend-color" style="background: rgb(46, 204, 113);"></span>Gas Kamar</div>
+                <div class="legend-item"><span class="legend-color" style="background: rgb(73, 230, 34);"></span>Gas / Asap Dapur (MQ-2)</div>
+                <div class="legend-item"><span class="legend-color" style="background: rgb(231, 76, 60);"></span>Api Dapur (KY-026)</div>
             </div>
         </div>
 
-        <!-- Grafik 2: Sensor Asap MQ-2 -->
+        <!-- Grafik 2: Sensor 2 Kamar -->
         <div class="section-box">
-            <h3 style="margin-bottom: 5px;">Grafik Real-time Sensor Asap (MQ-2)</h3>
-            <canvas id="smokeChart"></canvas>
+            <h3 style="margin-bottom: 5px;">Grafik Real-time Sensor 2 (Kamar)</h3>
+            <canvas id="kamarChart"></canvas>
             <div class="legend-box">
-                <div class="legend-item"><span class="legend-color" style="background: rgb(52, 152, 219);"></span>Asap Dapur</div>
-                <div class="legend-item"><span class="legend-color" style="background: rgb(241, 196, 15);"></span>Asap Kamar</div>
-            </div>
-        </div>
-
-        <!-- Grafik 3: Sensor Api KY-026 -->
-        <div class="section-box">
-            <h3 style="margin-bottom: 5px;">Grafik Real-time Sensor Api (KY-026 Analog)</h3>
-            <canvas id="flameChart"></canvas>
-            <div class="legend-box">
-                <div class="legend-item"><span class="legend-color" style="background: rgb(231, 76, 60);"></span>Api Dapur (600 atau kurang = Bahaya)</div>
-                <div class="legend-item"><span class="legend-color" style="background: rgb(155, 89, 182);"></span>Api Kamar (600 atau kurang = Bahaya)</div>
+                <div class="legend-item"><span class="legend-color" style="background: rgb(73, 230, 34)"></span>Gas / Asap Kamar (MQ-2)</div>
+                <div class="legend-item"><span class="legend-color" style="background: rgb(231, 76, 60);"></span>Api Kamar (KY-026)</div>
             </div>
         </div>
     </div>
@@ -221,47 +282,60 @@
     <script>
         const DB_URL = "https://firesafe1-default-rtdb.asia-southeast1.firebasedatabase.app";
 
-        // Inisialisasi Grafik 1 (Gas)
-        const ctxGas = document.getElementById('gasChart').getContext('2d');
-        const gasChart = new Chart(ctxGas, {
-            type: 'line',
-            data: {
-                labels: [],
-                datasets: [
-                    { label: 'Gas Dapur', borderColor: 'rgb(230, 126, 34)', backgroundColor: 'rgba(230, 126, 34, 0.1)', data: [], fill: true, tension: 0.3, borderWidth: 2, pointRadius: 2 },
-                    { label: 'Gas Kamar', borderColor: 'rgb(46, 204, 113)', backgroundColor: 'rgba(46, 204, 113, 0.1)', data: [], fill: true, tension: 0.3, borderWidth: 2, pointRadius: 2 }
-                ]
-            },
-            options: { responsive: true, animation: false, scales: { y: { beginAtZero: true, suggestedMax: 1000 } } }
-        });
+        function buatKonfigurasiGrafik(labelGas, labelApi) {
+            return {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: labelGas,
+                            borderColor: 'rgb(73, 230, 34)',
+                            backgroundColor: 'rgba(230, 126, 34, 0.1)',
+                            data: [],
+                            fill: true,
+                            tension: 0.3,
+                            borderWidth: 2,
+                            pointRadius: 2
+                        },
+                        {
+                            label: labelApi,
+                            borderColor: 'rgb(231, 76, 60)',
+                            backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                            data: [],
+                            fill: true,
+                            tension: 0.3,
+                            borderWidth: 2,
+                            pointRadius: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    animation: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            suggestedMax: 4095
+                        }
+                    }
+                }
+            };
+        }
 
-        // Inisialisasi Grafik 2 (Asap)
-        const ctxSmoke = document.getElementById('smokeChart').getContext('2d');
-        const smokeChart = new Chart(ctxSmoke, {
-            type: 'line',
-            data: {
-                labels: [],
-                datasets: [
-                    { label: 'Asap Dapur', borderColor: 'rgb(52, 152, 219)', backgroundColor: 'rgba(52, 152, 219, 0.1)', data: [], fill: true, tension: 0.3, borderWidth: 2, pointRadius: 2 },
-                    { label: 'Asap Kamar', borderColor: 'rgb(241, 196, 15)', backgroundColor: 'rgba(241, 196, 15, 0.1)', data: [], fill: true, tension: 0.3, borderWidth: 2, pointRadius: 2 }
-                ]
-            },
-            options: { responsive: true, animation: false, scales: { y: { beginAtZero: true, suggestedMax: 1000 } } }
-        });
+        // Inisialisasi Grafik 1: Sensor 1 Dapur
+        const ctxDapur = document.getElementById('dapurChart').getContext('2d');
+        const dapurChart = new Chart(
+            ctxDapur,
+            buatKonfigurasiGrafik('Gas / Asap Dapur (MQ-2)', 'Api Dapur (KY-026)')
+        );
 
-        // Inisialisasi Grafik 3 (Api)
-        const ctxFlame = document.getElementById('flameChart').getContext('2d');
-        const flameChart = new Chart(ctxFlame, {
-            type: 'line',
-            data: {
-                labels: [],
-                datasets: [
-                    { label: 'Api Dapur', borderColor: 'rgb(231, 76, 60)', backgroundColor: 'rgba(231, 76, 60, 0.1)', data: [], fill: true, tension: 0.3, borderWidth: 2, pointRadius: 2 },
-                    { label: 'Api Kamar', borderColor: 'rgb(155, 89, 182)', backgroundColor: 'rgba(155, 89, 182, 0.1)', data: [], fill: true, tension: 0.3, borderWidth: 2, pointRadius: 2 }
-                ]
-            },
-            options: { responsive: true, animation: false, scales: { y: { beginAtZero: true, suggestedMax: 4095 } } }
-        });
+        // Inisialisasi Grafik 2: Sensor 2 Kamar
+        const ctxKamar = document.getElementById('kamarChart').getContext('2d');
+        const kamarChart = new Chart(
+            ctxKamar,
+            buatKonfigurasiGrafik('Gas / Asap Kamar (MQ-2)', 'Api Kamar (KY-026)')
+        );
 
         let timeLabels = [];
         let websocketAktif = false;
@@ -285,10 +359,10 @@
             else elemen.className = 'status-aman';
         }
 
-        function dorongDataGrafik(chart, val1, val2) {
+        function dorongDataGrafik(chart, valGasAsap, valApi) {
             chart.data.labels = timeLabels;
-            chart.data.datasets[0].data.push(val1);
-            chart.data.datasets[1].data.push(val2);
+            chart.data.datasets[0].data.push(valGasAsap);
+            chart.data.datasets[1].data.push(valApi);
             if (chart.data.datasets[0].data.length > 15) {
                 chart.data.datasets[0].data.shift();
                 chart.data.datasets[1].data.shift();
@@ -355,14 +429,16 @@
             if (statusKamar === 'BAHAYA') pinKamar.classList.add('pin-bahaya');
             else if (statusKamar === 'WASPADA') pinKamar.classList.add('pin-waspada');
 
-            // 3. Update Grafik Gas, Asap, dan Api
+            // 3. Update Dua Grafik (Sensor 1 Dapur & Sensor 2 Kamar)
             const currentTime = new Date().toLocaleTimeString();
             if (timeLabels.length > 15) timeLabels.shift();
             timeLabels.push(currentTime);
 
-            dorongDataGrafik(gasChart, gasDapur, gasKamar);
-            dorongDataGrafik(smokeChart, asapDapur, asapKamar);
-            dorongDataGrafik(flameChart, flameDapur, flameKamar);
+            const gasAsapDapur = Math.max(gasDapur, asapDapur);
+            const gasAsapKamar = Math.max(gasKamar, asapKamar);
+
+            dorongDataGrafik(dapurChart, gasAsapDapur, flameDapur);
+            dorongDataGrafik(kamarChart, gasAsapKamar, flameKamar);
         }
 
         // JALUR 1: Firebase SDK (Realtime WebSocket)
