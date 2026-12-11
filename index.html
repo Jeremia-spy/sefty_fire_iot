@@ -426,6 +426,17 @@ function logout() {
 localStorage.removeItem('userLoggedIn');
 window.location.href = "login.html";
 }
+
+// Mengubah format nomor_kamar (misal: "Kamar 2", "2", atau "kamar_2") menjadi path "kamar_2"
+function dapatkanPathKamar(nomorKamar) {
+if (!nomorKamar) return "kamar_1";
+const teks = String(nomorKamar).trim().toLowerCase();
+const angka = teks.replace(/[^0-9]/g, '');
+if (angka) return `kamar_${angka}`;
+return teks.replace(/\s+/g, '_');
+}
+
+const KAMAR_PATH = dapatkanPathKamar(session ? session.nomor_kamar : "kamar_1");
 </script>
 
 <!-- Script JavaScript dengan Jalur Ganda (WebSocket + HTTPS) -->
@@ -504,9 +515,16 @@ return `Aman (${flameVal})`;
 
 function terapkanClassStatus(elemen, status, teksTampil = null) {
 elemen.innerText = teksTampil || status;
+elemen.style.color = '';
 if (status === 'BAHAYA') elemen.className = 'status-bahaya';
 else if (status === 'WASPADA') elemen.className = 'status-waspada';
-else elemen.className = 'status-aman';
+else if (status === 'OFFLINE') {
+elemen.className = '';
+elemen.style.color = '#7f8c8d';
+elemen.style.fontWeight = 'bold';
+} else {
+elemen.className = 'status-aman';
+}
 }
 
 function dorongDataGrafik(chart, valGasAsap, valApi) {
@@ -520,10 +538,43 @@ chart.data.datasets[1].data.shift();
 chart.update();
 }
 
+// Tampilan khusus jika kamar belum dipasang sensor (nilai 0)
+function tampilkanTidakAdaSensor(sumber) {
+terapkanClassStatus(
+document.getElementById('status-sistem'),
+'OFFLINE',
+`TIDAK ADA SENSOR (${KAMAR_PATH.toUpperCase()})`
+);
+document.getElementById('last-sync-info').innerText =
+`Terhubung (${sumber}) • Perangkat sensor belum terpasang di kamar ini`;
+
+// Reset Kartu Dapur ke 0
+document.getElementById('gas-r1').innerText = '0';
+document.getElementById('asap-r1').innerText = '0';
+document.getElementById('flame-r1').innerText = '0';
+document.getElementById('risiko-r1').innerText = '0';
+terapkanClassStatus(document.getElementById('status-r1'), 'OFFLINE', 'Tidak Terdeteksi');
+
+// Reset Kartu Kamar ke 0
+document.getElementById('gas-r2').innerText = '0';
+document.getElementById('asap-r2').innerText = '0';
+document.getElementById('flame-r2').innerText = '0';
+document.getElementById('risiko-r2').innerText = '0';
+terapkanClassStatus(document.getElementById('status-r2'), 'OFFLINE', 'Tidak Terdeteksi');
+
+// Reset Denah ke 0
+['pin-dapur-flame', 'pin-dapur-gas', 'pin-dapur-asap',
+'pin-kamar-flame', 'pin-kamar-gas', 'pin-kamar-asap'].forEach(id => {
+document.getElementById(id).innerText = '0';
+});
+document.getElementById('pinBoxDapur').classList.remove('pin-bahaya', 'pin-waspada');
+document.getElementById('pinBoxKamar').classList.remove('pin-bahaya', 'pin-waspada');
+}
+
 // Fungsi utama memperbarui seluruh elemen layar
 function perbaruiTampilanWeb(data, sumber) {
 if (!data) {
-document.getElementById('status-sistem').innerText = "Data Kosong (Null)";
+tampilkanTidakAdaSensor(sumber);
 return;
 }
 
@@ -541,7 +592,7 @@ const statusDetail = (data.status_detail || statusFSM).toUpperCase();
 // Update Status Utama
 const labelGlobal = (statusDetail !== statusFSM) ? `${statusFSM} (${statusDetail})` : statusFSM;
 terapkanClassStatus(document.getElementById('status-sistem'), statusFSM, labelGlobal);
-document.getElementById('last-sync-info').innerText = `Terhubung (${sumber}) • Update terakhir: ${new Date().toLocaleTimeString()}`;
+document.getElementById('last-sync-info').innerText = `Terhubung (${sumber} - ${KAMAR_PATH}) • Update terakhir: ${new Date().toLocaleTimeString()}`;
 
 // 1. Update Kartu & Denah Dapur
 document.getElementById('gas-r1').innerText = `${gasDapur} ${gasDapur > 300 ? '(Meningkat)' : '(Aman)'}`;
@@ -606,7 +657,7 @@ try {
 if (!firebase.apps.length) {
 firebase.initializeApp(firebaseConfig);
 }
-firebase.database().ref('firesafe/kamar_1').on('value', (snapshot) => {
+firebase.database().ref(`firesafe/${KAMAR_PATH}`).on('value', (snapshot) => {
 websocketAktif = true;
 perbaruiTampilanWeb(snapshot.val(), "Realtime Stream");
 }, (error) => {
@@ -621,7 +672,7 @@ console.error("Init Firebase error:", err);
 async function ambilDataViaHTTPS() {
 if (websocketAktif) return;
 try {
-const response = await fetch(`${DB_URL}/firesafe/kamar_1.json`);
+const response = await fetch(`${DB_URL}/firesafe/${KAMAR_PATH}.json`);
 if (!response.ok) {
 throw new Error(`HTTP ${response.status} (Cek Rules Firebase)`);
 }
